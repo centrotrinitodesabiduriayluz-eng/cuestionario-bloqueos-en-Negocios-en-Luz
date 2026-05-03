@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico 3F – Fácil, Fluido y Feliz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #F9F7FF;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 0 0 4rem;
+  }
+
+  /* HEADER */
+  .hero {
+    background: #fff;
+    border-bottom: 1px solid #EDE9FE;
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+  }
+  .hero-pill {
+    display: inline-block;
+    background: #7C3AED;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 5px 16px;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(24px, 5vw, 38px);
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+  .hero h1 span { color: #7C3AED; }
+  .hero p {
+    font-size: 16px;
+    color: #6B7280;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem 0;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #9CA3AF;
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    height: 6px;
+    background: #EDE9FE;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 6px;
+    background: #7C3AED;
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* CONTENT */
+  .content { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 2.5rem 0 1rem;
+  }
+  .section-pill {
+    background: #7C3AED;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 18px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a2e;
+  }
+
+  /* BLOCK CARD */
+  .block-card {
+    background: #fff;
+    border: 1px solid #EDE9FE;
+    border-radius: 16px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(124,58,237,0.04);
+  }
+  .block-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 22px 12px;
+  }
+  .block-name { font-size: 14px; font-weight: 600; color: #7C3AED; }
+  .block-num  { font-size: 12px; color: #C4B5FD; font-weight: 500; }
+
+  /* QUESTION ROW */
+  .question-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    border-top: 1px solid #F5F3FF;
+  }
+  .q-num  { font-size: 13px; color: #9CA3AF; min-width: 22px; flex-shrink: 0; }
+  .q-text { flex: 1; font-size: 14px; color: #374151; line-height: 1.55; }
+  .scale  { display: flex; gap: 7px; flex-shrink: 0; }
+
+  .scale-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid #DDD6FE;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #7C3AED;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scale-btn:hover:not(.selected) { background: #F5F3FF; border-color: #A78BFA; }
+  .scale-btn.selected { background: #7C3AED; color: #fff; border-color: #7C3AED; }
+
+  /* SUBMIT */
+  .submit-wrap { margin: 2.5rem 0 1rem; text-align: center; }
+  .submit-btn {
+    background: #7C3AED;
+    color: #fff;
+    border: none;
+    padding: 15px 44px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.3);
+  }
+  .submit-btn:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+  .submit-btn:not(:disabled):hover { opacity: 0.9; transform: translateY(-1px); }
+  .submit-hint { font-size: 13px; color: #9CA3AF; margin-top: 10px; }
+
+  /* RESULTS */
+  #results { display: none; }
+  .result-intro { font-size: 13px; color: #7C3AED; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 10px; }
+  .result-title {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+  .result-subtitle { font-size: 15px; color: #6B7280; margin-bottom: 2.5rem; line-height: 1.6; }
+
+  .top3-card {
+    background: #fff;
+    border: 1px solid #EDE9FE;
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    box-shadow: 0 2px 10px rgba(124,58,237,0.05);
+  }
+  .top3-num {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #7C3AED;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .top3-body { flex: 1; }
+  .top3-name  { font-size: 17px; font-weight: 700; color: #1a1a2e; margin-bottom: 3px; }
+  .top3-meta  { font-size: 11px; color: #C4B5FD; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 8px; }
+  .top3-desc  { font-size: 13px; color: #6B7280; line-height: 1.55; }
+  .top3-score { font-size: 26px; font-weight: 700; color: #7C3AED; white-space: nowrap; }
+  .top3-score span { font-size: 14px; color: #C4B5FD; font-weight: 500; }
+
+  .all-title {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #7C3AED;
+    text-transform: uppercase;
+    margin: 2.5rem 0 1.25rem;
+  }
+  .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .bar-label { font-size: 13px; color: #6B7280; width: 190px; text-align: right; flex-shrink: 0; line-height: 1.35; }
+  .bar-track { flex: 1; height: 10px; background: #F5F3FF; border-radius: 5px; overflow: hidden; }
+  .bar-fill   { height: 10px; background: linear-gradient(90deg, #A78BFA, #7C3AED); border-radius: 5px; width: 0; transition: width 0.7s ease; }
+  .bar-val    { font-size: 14px; font-weight: 700; color: #7C3AED; min-width: 28px; }
+
+  .restart-btn {
+    margin-top: 2.5rem;
+    background: transparent;
+    border: 2px solid #7C3AED;
+    color: #7C3AED;
+    padding: 12px 32px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .restart-btn:hover { background: #7C3AED; color: #fff; }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .question-row { flex-wrap: wrap; gap: 10px; }
+    .scale { justify-content: flex-end; width: 100%; padding-left: 36px; }
+    .bar-label { width: 120px; font-size: 12px; }
+    .top3-card { flex-wrap: wrap; }
+    .top3-score { width: 100%; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="hero-pill">✨ Impulso · Negocio en Luz</span>
+  <h1>Diagnóstico <span>3F</span><br>Fácil, Fluido y Feliz</h1>
+  <p>Descubre qué está frenando tu negocio en misión de luz. Puntúa cada afirmación del 1 (nada) al 5 (totalmente) según cómo te identifiques.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-top">
+    <span id="progress-text">0 de 24 preguntas respondidas</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div class="content">
+  <div id="quiz-body"></div>
+  <div class="submit-wrap" id="submit-wrap" style="display:none">
+    <button class="submit-btn" id="submit-btn" disabled>Ver mi diagnóstico 3F</button>
+    <p class="submit-hint" id="submit-hint">Responde todas las preguntas para ver tus resultados</p>
+  </div>
+  <div id="results"></div>
+</div>
+
+<script>
+const DATA = {
+  sections: [
+    {
+      emoji: "🌱", label: "Tu identidad en luz",
+      blocks: [
+        {
+          name: "Identidad y merecimiento",
+          desc: "La voz que dice 'no estoy lista' o '¿quién soy yo para…?' frena tu avance antes de empezar.",
+          questions: [
+            "Cuando pienso en lanzar o crecer, una voz interna me dice 'no estoy suficientemente preparada'.",
+            "Me cuesta cobrar lo que mi trabajo realmente vale porque siento que debo justificarlo.",
+            "Necesito la aprobación de los demás antes de dar un paso importante en mi negocio."
+          ]
+        },
+        {
+          name: "Miedo a ser vista",
+          desc: "Mostrar tu luz puede activar el miedo a destacar, a la crítica o a que 'sea demasiado'.",
+          questions: [
+            "Me frena la idea de que si me muestro demasiado, voy a recibir críticas o rechazo.",
+            "Tiendo a bajar el volumen de mi mensaje para no incomodar o para encajar mejor.",
+            "Me da vértigo la idea de ser reconocida como referente o experta en lo que hago."
+          ]
+        }
+      ]
+    },
+    {
+      emoji: "⚡", label: "Tu energía y alineación",
+      blocks: [
+        {
+          name: "Modo esfuerzo y sacrificio",
+          desc: "Cuando el negocio se siente como una carga en lugar de una expresión natural de quién eres.",
+          questions: [
+            "Siento que si no me esfuerzo mucho, nada funciona. El disfrute me parece sospechoso.",
+            "Me siento culpable cuando descanso o hago algo que no sea directamente productivo.",
+            "Mi negocio a menudo se siente pesado, agotador o como una obligación."
+          ]
+        },
+        {
+          name: "Coherencia interna",
+          desc: "Cuando lo que comunicas hacia fuera no conecta con lo que sientes por dentro.",
+          questions: [
+            "Lo que comunico en redes o con mis clientes no refleja del todo quién soy realmente.",
+            "Hay una distancia entre la versión de mí que se muestra al mundo y la que soy en privado.",
+            "A veces actúo desde el miedo a no tener clientes, en lugar de desde mi misión."
+          ]
+        }
+      ]
+    },
+    {
+      emoji: "💸", label: "Tu relación con el dinero",
+      blocks: [
+        {
+          name: "Techo de cristal económico",
+          desc: "El límite invisible que te devuelve siempre al mismo nivel de ingresos aunque lo intentes.",
+          questions: [
+            "Siempre vuelvo a una cifra parecida de ingresos, aunque algunos meses facture más.",
+            "Me da vértigo imaginar ganar de forma constante el doble de lo que gano ahora.",
+            "Justo cuando empiezo a subir de nivel, aparecen gastos o imprevistos que me frenan."
+          ]
+        },
+        {
+          name: "Creencias sobre dinero y misión",
+          desc: "La desconexión entre cobrar bien y ser una persona con valores y propósito.",
+          questions: [
+            "Creo que ganar mucho dinero no encaja bien con tener una misión espiritual o de servicio.",
+            "Me resulta difícil subir precios sin sentir que me alejo de mis clientas.",
+            "Doy descuentos o hago trueques con frecuencia porque me cuesta mantener mis tarifas."
+          ]
+        }
+      ]
+    },
+    {
+      emoji: "🧭", label: "Tu visibilidad y mensaje",
+      blocks: [
+        {
+          name: "Claridad de mensaje",
+          desc: "Cuando no sabes cómo explicar lo que haces de forma que conecte con quien te necesita.",
+          questions: [
+            "Me cuesta explicar con claridad qué hago, para quién y cuál es la transformación que ofrezco.",
+            "Cuando alguien me pregunta a qué me dedico, mi respuesta es larga, confusa o cambia cada vez.",
+            "Siento que mi propuesta de valor no se diferencia suficiente de lo que ya hay en el mercado."
+          ]
+        },
+        {
+          name: "Bloqueo de expansión",
+          desc: "El freno que aparece justo cuando estás a punto de dar el siguiente gran paso.",
+          questions: [
+            "Me acerco a un nivel de éxito o visibilidad mayor y algo interno me hace frenar o retroceder.",
+            "Me preocupa que si crezco demasiado, perderé la esencia de mi trabajo o mi libertad.",
+            "Tengo ideas y planes claros pero se me acumula lo pendiente y nunca llega el momento de actuar."
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+const answers = {};
+let totalQ = 0;
+DATA.sections.forEach(s => s.blocks.forEach(b => totalQ += b.questions.length));
+
+function buildQuiz() {
+  const body = document.getElementById('quiz-body');
+  let qIdx = 0;
+  DATA.sections.forEach((sec, si) => {
+    const sh = document.createElement('div');
+    sh.className = 'section-header';
+    sh.innerHTML = `<span class="section-pill">${sec.emoji} ${sec.label}</span><span class="section-title"></span>`;
+    body.appendChild(sh);
+    sec.blocks.forEach((blk, bi) => {
+      const card = document.createElement('div');
+      card.className = 'block-card';
+      card.innerHTML = `<div class="block-label"><span class="block-name">${blk.name}</span><span class="block-num">Bloque ${si*2+bi+1}</span></div>`;
+      blk.questions.forEach((q, qi) => {
+        qIdx++;
+        const id = `q_${si}_${bi}_${qi}`;
+        const row = document.createElement('div');
+        row.className = 'question-row';
+        row.innerHTML = `<span class="q-num">${qIdx}.</span><span class="q-text">${q}</span><div class="scale" id="scale_${id}"></div>`;
+        card.appendChild(row);
+        const scale = row.querySelector(`#scale_${id}`);
+        for (let v = 1; v <= 5; v++) {
+          const btn = document.createElement('button');
+          btn.className = 'scale-btn';
+          btn.textContent = v;
+          btn.addEventListener('click', () => {
+            answers[id] = v;
+            scale.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            updateProgress();
+          });
+          scale.appendChild(btn);
+        }
+      });
+      body.appendChild(card);
+    });
+  });
+  document.getElementById('submit-wrap').style.display = 'block';
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = Math.round(answered / totalQ * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${answered} de ${totalQ} preguntas respondidas`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  const ready = answered >= totalQ;
+  document.getElementById('submit-btn').disabled = !ready;
+  document.getElementById('submit-hint').textContent = ready
+    ? '¡Todo listo! Pulsa el botón para ver tus resultados.'
+    : 'Responde todas las preguntas para ver tus resultados';
+}
+
+function calcScores() {
+  const scores = {};
+  DATA.sections.forEach((sec, si) => {
+    sec.blocks.forEach((blk, bi) => {
+      let total = 0;
+      blk.questions.forEach((q, qi) => { total += answers[`q_${si}_${bi}_${qi}`] || 0; });
+      scores[blk.name] = { score: total, max: blk.questions.length * 5, section: sec.label, desc: blk.desc };
+    });
+  });
+  return scores;
+}
+
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  document.getElementById('submit-wrap').style.display = 'none';
+  const scores = calcScores();
+  const sorted = Object.entries(scores).sort((a,b) => b[1].score - a[1].score);
+  const top3 = sorted.slice(0,3);
+  const res = document.getElementById('results');
+  res.style.display = 'block';
+
+  let html = `
+    <p class="result-intro">✨ Aquí están tus resultados</p>
+    <h2 class="result-title">Tus 3 principales bloqueos<br>para un negocio 3F</h2>
+    <p class="result-subtitle">Estos son los patrones con más activación. Disolverlos primero es donde reside el mayor cambio.</p>`;
+
+  top3.forEach(([name, data], i) => {
+    html += `<div class="top3-card">
+      <div class="top3-num">${i+1}</div>
+      <div class="top3-body">
+        <div class="top3-name">${name}</div>
+        <div class="top3-meta">${data.section}</div>
+        <div class="top3-desc">${data.desc}</div>
+      </div>
+      <div class="top3-score">${data.score}<span> / ${data.max}</span></div>
+    </div>`;
+  });
+
+  html += `<div class="all-title">Todos los marcadores de bloque</div>`;
+  sorted.forEach(([name, data]) => {
+    const pct = Math.round(data.score / data.max * 100);
+    html += `<div class="bar-row">
+      <span class="bar-label">${name}</span>
+      <div class="bar-track"><div class="bar-fill" id="bar_${name.replace(/\s/g,'_')}" style="width:0%"></div></div>
+      <span class="bar-val">${data.score}</span>
+    </div>`;
+  });
+
+  html += `<div style="text-align:center"><button class="restart-btn" onclick="location.reload()">Volver a empezar</button></div>`;
+  res.innerHTML = html;
+
+  setTimeout(() => {
+    sorted.forEach(([name, data]) => {
+      const pct = Math.round(data.score / data.max * 100);
+      const el = document.getElementById('bar_' + name.replace(/\s/g,'_'));
+      if (el) el.style.width = pct + '%';
+    });
+  }, 100);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('submit-btn').addEventListener('click', showResults);
+buildQuiz();
+</script>
+</body>
+</html>
